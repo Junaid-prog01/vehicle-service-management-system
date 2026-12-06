@@ -1,186 +1,129 @@
-\# ER Diagram — Vehicle Service Centre Job Card Management System
+# ER Diagram — Vehicle Service Centre Job Card Management System
 
+This document describes the Entity Relationship (ER) Diagram of the Vehicle Service Centre Job Card Management System. It represents the five main database entities, their attributes, primary keys, foreign keys, and relationships.
 
+## 1. Database Entities
 
-This diagram represents the \*\*five main entities\*\* of the Vehicle Service Centre Job Card Management System and their database relationships.
+The database consists of five main entities:
 
+1. **Customer** – Stores customer personal and contact information.
+2. **Vehicle** – Stores registered vehicle details and customer ownership.
+3. **ServiceBooking** – Maintains service appointment and customer complaint details.
+4. **Technician** – Stores workshop technician information and availability.
+5. **JobCard** – Maintains vehicle service work, technician assignment, estimated charges, and job status.
 
+## 2. Entity Relationship Diagram
 
 ```mermaid
-
 erDiagram
+    CUSTOMER ||--o{ VEHICLE : "owns"
+    VEHICLE ||--o{ SERVICE_BOOKING : "has"
+    SERVICE_BOOKING ||--o| JOB_CARD : "generates"
+    TECHNICIAN ||--o{ JOB_CARD : "assigned to"
 
-&#x20;   CUSTOMER ||--o{ VEHICLE : "owns"
+    CUSTOMER {
+        BIGINT customer_id PK
+        VARCHAR customer_code UK
+        VARCHAR full_name
+        VARCHAR phone
+        VARCHAR email
+        VARCHAR address
+    }
 
-&#x20;   VEHICLE ||--o{ SERVICE\_BOOKING : "has"
+    VEHICLE {
+        BIGINT vehicle_id PK
+        VARCHAR registration_number UK
+        VARCHAR make
+        VARCHAR model
+        SMALLINT year
+        VARCHAR fuel_type
+        BIGINT customer_id FK
+        INT odometer_reading
+    }
 
-&#x20;   SERVICE\_BOOKING ||--o| JOB\_CARD : "generates"
+    SERVICE_BOOKING {
+        BIGINT booking_id PK
+        VARCHAR booking_number UK
+        BIGINT vehicle_id FK
+        DATE booking_date
+        DATE preferred_date
+        TEXT complaint
+        VARCHAR booking_status
+    }
 
-&#x20;   TECHNICIAN ||--o{ JOB\_CARD : "assigned to"
+    TECHNICIAN {
+        BIGINT technician_id PK
+        VARCHAR technician_code UK
+        VARCHAR full_name
+        VARCHAR skill_area
+        VARCHAR phone
+        VARCHAR availability_status
+    }
 
-
-
-&#x20;   CUSTOMER {
-
-&#x20;       BIGINT customer\_id PK
-
-&#x20;       VARCHAR customer\_code UK
-
-&#x20;       VARCHAR full\_name
-
-&#x20;       VARCHAR phone
-
-&#x20;       VARCHAR email
-
-&#x20;       VARCHAR address
-
-&#x20;   }
-
-
-
-&#x20;   VEHICLE {
-
-&#x20;       BIGINT vehicle\_id PK
-
-&#x20;       VARCHAR registration\_number UK
-
-&#x20;       VARCHAR make
-
-&#x20;       VARCHAR model
-
-&#x20;       SMALLINT year
-
-&#x20;       VARCHAR fuel\_type
-
-&#x20;       BIGINT customer\_id FK
-
-&#x20;       INT odometer\_reading
-
-&#x20;   }
-
-
-
-&#x20;   SERVICE\_BOOKING {
-
-&#x20;       BIGINT booking\_id PK
-
-&#x20;       VARCHAR booking\_number UK
-
-&#x20;       BIGINT vehicle\_id FK
-
-&#x20;       DATE booking\_date
-
-&#x20;       DATE preferred\_date
-
-&#x20;       TEXT complaint
-
-&#x20;       VARCHAR booking\_status
-
-&#x20;   }
-
-
-
-&#x20;   TECHNICIAN {
-
-&#x20;       BIGINT technician\_id PK
-
-&#x20;       VARCHAR technician\_code UK
-
-&#x20;       VARCHAR full\_name
-
-&#x20;       VARCHAR skill\_area
-
-&#x20;       VARCHAR phone
-
-&#x20;       VARCHAR availability\_status
-
-&#x20;   }
-
-
-
-&#x20;   JOB\_CARD {
-
-&#x20;       BIGINT job\_card\_id PK
-
-&#x20;       VARCHAR job\_card\_number UK
-
-&#x20;       BIGINT booking\_id FK,UK
-
-&#x20;       BIGINT technician\_id FK
-
-&#x20;       DATE opened\_date
-
-&#x20;       DATE promised\_date
-
-&#x20;       DECIMAL labour\_estimate
-
-&#x20;       VARCHAR job\_status
-
-&#x20;       TEXT completion\_notes
-
-&#x20;   }
-
+    JOB_CARD {
+        BIGINT job_card_id PK
+        VARCHAR job_card_number UK
+        BIGINT booking_id FK,UK
+        BIGINT technician_id FK
+        DATE opened_date
+        DATE promised_date
+        DECIMAL labour_estimate
+        VARCHAR job_status
+        TEXT completion_notes
+    }
 ```
 
+## 3. Relationship Description
 
+| Relationship | Cardinality | Description |
+|---|---|---|
+| Customer – Vehicle | One-to-Many | One customer can own multiple vehicles. |
+| Vehicle – ServiceBooking | One-to-Many | One vehicle can have multiple service bookings. |
+| ServiceBooking – JobCard | One-to-One (optional) | A booking can generate at most one job card. |
+| Technician – JobCard | One-to-Many | One technician can handle multiple job cards. |
 
-\## Relationship and Constraint Notes
+## 4. Primary Keys and Foreign Keys
 
+### Primary Keys (PK)
 
+Primary keys uniquely identify records in each entity.
 
-\- \*\*Customer 1..\* Vehicle\*\*: One customer can own multiple vehicles. Each vehicle belongs to one customer (`customer\_id` NOT NULL).
+- `customer_id`
+- `vehicle_id`
+- `booking_id`
+- `technician_id`
+- `job_card_id`
 
-\- \*\*Vehicle 1..\* ServiceBooking\*\*: One vehicle can have multiple service bookings. Each booking belongs to one registered vehicle (`vehicle\_id` NOT NULL).
+### Foreign Keys (FK)
 
-\- \*\*ServiceBooking 0..1 JobCard\*\*: A service booking may generate one job card. A job card belongs to one service booking. The unique constraint on `booking\_id` prevents multiple job cards for the same booking.
+Foreign keys establish relationships between entities.
 
-\- \*\*Technician 1..\* JobCard\*\*: One technician can be assigned to multiple job cards. Each job card references an assigned technician (`technician\_id` NOT NULL).
+- `vehicles.customer_id` references `customers.customer_id`.
+- `service_bookings.vehicle_id` references `vehicles.vehicle_id`.
+- `job_cards.booking_id` references `service_bookings.booking_id`.
+- `job_cards.technician_id` references `technicians.technician_id`.
 
-\- \*\*Primary Keys (PK)\*\*: Uniquely identify each record in the respective entity.
+### Unique Constraints (UK)
 
-\- \*\*Foreign Keys (FK)\*\*: Maintain relationships between customers, vehicles, bookings, technicians, and job cards.
+Unique constraints prevent duplicate values in important fields.
 
-\- \*\*Unique Constraints (UK)\*\*: Prevent duplicate customer codes, vehicle registration numbers, booking numbers, technician codes, and job card numbers.
+- Customer code.
+- Vehicle registration number.
+- Booking number.
+- Technician code.
+- Job card number.
+- Job card booking ID.
 
+## 5. Database Constraints and Rules
 
+- Every vehicle must belong to an existing customer.
+- Every service booking must reference an existing vehicle.
+- A job card must reference an existing service booking.
+- Each job card must be assigned to an existing technician.
+- A service booking can have at most one job card.
+- Records referenced by other records cannot be deleted while the relationship exists.
+- Estimated labour charges cannot be negative.
 
-\## Database and Business Rules
+## 6. Conclusion
 
-
-
-\- Each vehicle must be associated with an existing customer.
-
-\- Each service booking must reference an existing vehicle.
-
-\- A job card must reference an existing service booking and technician.
-
-\- A service booking can have at most one job card.
-
-\- Records referenced by other records should not be deleted.
-
-\- Estimated labour charges must not be negative.
-
-\- Job card status should reflect the progress of the vehicle servicing process.
-
-\- Service task entries and their charge calculations should follow the actual service-task implementation.
-
-
-
-\## Project Scope Compliance
-
-
-
-\- Five main entities: Customer, Vehicle, ServiceBooking, Technician, and JobCard.
-
-\- Customer and vehicle registration.
-
-\- Service appointment management.
-
-\- Technician assignment.
-
-\- Job card creation and status monitoring.
-
-\- Service task recording and estimated charge calculation.
-
-\- No spare-parts inventory, payment gateway, insurance claims, GPS tracking, or route optimization.
-
+The ER Diagram provides a structured representation of the database design for the Vehicle Service Centre Job Card Management System. It defines the five main entities and their relationships, helping maintain data consistency and supporting the application's customer management, vehicle registration, service booking, technician assignment, and job card operations.
