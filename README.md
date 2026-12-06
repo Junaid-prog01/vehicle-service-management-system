@@ -61,7 +61,7 @@ Configure the database connection in the backend `application.properties` file:
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/vehicle_service_db
 spring.datasource.username=root
-spring.datasource.password=YOUR_MYSQL_PASSWORD
+spring.datasource.password=Team@data123
 
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
