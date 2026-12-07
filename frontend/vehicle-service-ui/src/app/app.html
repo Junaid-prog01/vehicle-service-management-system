@@ -1,0 +1,70 @@
+
+<div class="app-layout">
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">A</div>
+      <div>
+        <h3>AutoCare</h3>
+        <small>Service Centre</small>
+      </div>
+    </div>
+
+    <div class="nav-heading">WORKSPACE</div>
+
+    <nav>
+      <a routerLink="/" routerLinkActive="active"
+         [routerLinkActiveOptions]="{exact:true}">
+        <span>▦</span> Dashboard
+      </a>
+
+      <a routerLink="/customers" routerLinkActive="active">
+        <span>♙</span> Customers
+      </a>
+
+      <a routerLink="/vehicles" routerLinkActive="active">
+        <span>▣</span> Vehicles
+      </a>
+
+      <a routerLink="/bookings" routerLinkActive="active">
+        <span>▤</span> Service Bookings
+      </a>
+
+      <a routerLink="/technicians" routerLinkActive="active">
+        <span>⚙</span> Technicians
+      </a>
+
+      <a routerLink="/job-cards" routerLinkActive="active">
+        <span>▧</span> Job Cards
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <small>Vehicle Service Centre</small>
+      <p>Management System</p>
+    </div>
+
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <h5>Workshop Management</h5>
+        <small>Vehicle Service Centre Management System</small>
+      </div>
+
+      <div class="system-status">
+        <span class="status-dot"></span>
+        Workshop System
+      </div>
+    </header>
+
+    <section class="page-content">
+      <router-outlet></router-outlet>
+    </section>
+
+  </main>
+
+</div>

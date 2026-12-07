@@ -1,0 +1,120 @@
+
+<div class="dashboard-heading">
+  <div>
+    <h2>Workshop Dashboard</h2>
+    <p>Monitor your service centre operations</p>
+  </div>
+
+  <button class="btn btn-primary" (click)="loadDashboard()">
+    ↻ Refresh
+  </button>
+</div>
+
+<div *ngIf="loading" class="alert alert-info">
+  Loading dashboard...
+</div>
+
+<div *ngIf="error" class="alert alert-danger">
+  {{ error }}
+</div>
+
+<div *ngIf="dashboard && !loading">
+
+  <div class="row g-3 mb-4">
+
+    <div class="col-xl-4 col-md-6">
+      <div class="stat-card blue">
+        <div class="stat-label">Open Job Cards</div>
+        <div class="stat-number">{{ count('OPEN') }}</div>
+        <div class="stat-description">Awaiting service</div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+      <div class="stat-card orange">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-number">{{ count('IN_PROGRESS') }}</div>
+        <div class="stat-description">Currently being serviced</div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+      <div class="stat-card purple">
+        <div class="stat-label">On Hold</div>
+        <div class="stat-number">{{ count('ON_HOLD') }}</div>
+        <div class="stat-description">Service temporarily paused</div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+      <div class="stat-card green">
+        <div class="stat-label">Completed</div>
+        <div class="stat-number">{{ count('COMPLETED') }}</div>
+        <div class="stat-description">Service completed</div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+      <div class="stat-card dark">
+        <div class="stat-label">Delivered</div>
+        <div class="stat-number">{{ count('DELIVERED') }}</div>
+        <div class="stat-description">Vehicles handed over</div>
+      </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6">
+      <div class="stat-card red">
+        <div class="stat-label">Delayed Jobs</div>
+        <div class="stat-number">{{ dashboard.delayedJobs.length }}</div>
+        <div class="stat-description">Past promised date</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card dashboard-panel">
+    <div class="panel-heading">
+      <h5>Upcoming Jobs</h5>
+      <span class="badge bg-primary">
+        {{ dashboard.upcomingJobs.length }} Jobs
+      </span>
+    </div>
+
+    <div *ngIf="dashboard.upcomingJobs.length === 0"
+         class="empty-state">
+      No upcoming jobs found.
+    </div>
+
+    <div *ngIf="dashboard.upcomingJobs.length > 0"
+         class="table-responsive">
+
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Job Card</th>
+            <th>Vehicle</th>
+            <th>Promised Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let job of dashboard.upcomingJobs">
+            <td>{{ job.jobCardNumber || 'Not created' }}</td>
+            <td>
+              {{ job.booking?.vehicle?.registrationNumber || '-' }}
+            </td>
+            <td>{{ job.promisedDate || job.preferredDate || '-' }}</td>
+            <td>
+              <span class="badge bg-warning text-dark">
+                {{ job.jobStatus || job.bookingStatus || 'UPCOMING' }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+</div>

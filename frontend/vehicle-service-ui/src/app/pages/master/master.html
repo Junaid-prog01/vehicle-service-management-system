@@ -1,0 +1,207 @@
+
+<div class="master-page">
+    
+
+
+
+  <div class="page-heading">
+    <div>
+      <h1>{{ title }}</h1>
+      <p>{{ description }}</p>
+    </div>
+
+    <button class="btn-primary" (click)="openCreateForm()">
+      + Add New
+    </button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="message">
+    {{ message }}
+  </div>
+
+  <div class="alert alert-danger" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <!-- CREATE / EDIT FORM -->
+
+  <section class="form-panel" *ngIf="showForm">
+
+    <div class="form-heading">
+      <div>
+        <h2>{{ editingId !== null ? 'Edit Record' : 'Create New Record' }}</h2>
+        <p>Enter the details below</p>
+      </div>
+
+      <button class="close-btn" type="button" (click)="closeForm()">
+        ✕
+      </button>
+    </div>
+
+    <form (ngSubmit)="saveRecord()">
+
+      <div class="form-grid">
+
+        <div class="form-group" *ngFor="let field of fields">
+
+          <label [for]="field.key">
+            {{ field.label }}
+            <span class="required" *ngIf="field.required">*</span>
+          </label>
+
+          <select
+            *ngIf="field.type === 'select'"
+            [id]="field.key"
+            [name]="field.key"
+            [(ngModel)]="form[field.key]"
+            [required]="!!field.required">
+
+            <option value="">Select {{ field.label }}</option>
+
+            <option
+              *ngFor="let option of getOptions(field)"
+              [ngValue]="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+
+          <textarea
+            *ngIf="field.type === 'textarea'"
+            [id]="field.key"
+            [name]="field.key"
+            [(ngModel)]="form[field.key]"
+            [required]="!!field.required"
+            rows="3"
+            placeholder="Enter {{ field.label }}">
+          </textarea>
+
+          <input
+            *ngIf="field.type !== 'select' && field.type !== 'textarea'"
+            [id]="field.key"
+            [name]="field.key"
+            [type]="field.type || 'text'"
+            [(ngModel)]="form[field.key]"
+            [required]="!!field.required"
+            [min]="field.min ?? null"
+            [placeholder]="'Enter ' + field.label">
+
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button
+          class="btn-secondary"
+          type="button"
+          (click)="closeForm()">
+          Cancel
+        </button>
+
+        <button
+          class="btn-primary"
+          type="submit"
+          [disabled]="saving">
+          {{ saving ? 'Saving...' : (editingId !== null ? 'Update Record' : 'Save Record') }}
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- RECORD TABLE -->
+
+  <section class="table-panel">
+
+    <div class="table-heading">
+      <div>
+        <h2>{{ title }}</h2>
+        <p>{{ records.length }} records found</p>
+      </div>
+
+      <button class="btn-secondary" (click)="loadRecords()">
+        ↻ Refresh
+      </button>
+    </div>
+
+    <div class="loading-message" *ngIf="loading">
+      Loading records...
+    </div>
+
+    <div class="empty-message" *ngIf="!loading && records.length === 0">
+      <div class="empty-icon">▤</div>
+      <h3>No records found</h3>
+      <p>Click Add New to create your first record.</p>
+    </div>
+
+    <div class="table-wrapper" *ngIf="!loading && records.length > 0">
+
+      <table>
+        <thead>
+          <tr>
+            <th *ngFor="let column of columns">
+              {{ column.label }}
+            </th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let record of records">
+
+            <td *ngFor="let column of columns">
+
+              <span
+                *ngIf="column.key === 'jobStatus' || column.key === 'bookingStatus' || column.key === 'availabilityStatus'"
+                class="status-badge"
+                [ngClass]="getStatusClass(display(record, column.key))">
+                {{ display(record, column.key) }}
+              </span>
+
+              <span
+                *ngIf="column.key !== 'jobStatus' && column.key !== 'bookingStatus' && column.key !== 'availabilityStatus'">
+                {{ display(record, column.key) }}
+              </span>
+
+            </td>
+
+            <td class="action-cell">
+
+              <button
+                class="btn-edit"
+                type="button"
+                (click)="editRecord(record)">
+                Edit
+              </button>
+
+              <button
+                class="btn-delete"
+                type="button"
+                (click)="deleteRecord(record)">
+                Delete
+              </button>
+
+              <select
+                *ngIf="type === 'job-cards'"
+                class="status-select"
+                [value]="record.jobStatus"
+                (change)="changeStatus(record, $any($event.target).value)">
+
+                <option value="OPEN">Open</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="ON_HOLD">On Hold</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="DELIVERED">Delivered</option>
+
+              </select>
+
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+  </section>
+
+</div>
